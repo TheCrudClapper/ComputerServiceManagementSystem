@@ -1,0 +1,160 @@
+using Microsoft.EntityFrameworkCore;
+using ComputerRepairService.Domain.Entities;
+using ComputerRepairService.Application.Common.Interfaces;
+using ComputerRepairService.Application.Dtos;
+namespace ComputerRepairService.Application.Services
+{
+    public class RoleService : BaseService<RoleDto, Role>
+    {
+        public RoleService(IUnitOfWork unitOfWork) : base(unitOfWork)
+        {
+        }
+        public DateTime? DateCreatedFrom { get; set; }
+        public DateTime? DateCreatedTo { get; set; }
+        public override void AddOrUpdateModel(Role model)
+        {
+            if (model.Id == default)
+            {
+                Repository<Role>().Add(model);
+                UnitOfWork.SaveChanges();
+            }
+            else
+            {
+                UpdateModel(model);
+            }
+        }
+
+        public override void DeleteModel(RoleDto model)
+        {
+            Role role = Set<Role>().First(item => item.Id == model.Id);
+            role.IsActive = false;
+            role.DateEdited = DateTime.Now;
+            role.DateDeleted = DateTime.Now;
+            UnitOfWork.SaveChanges();
+        }
+
+        public override Role GetModel(int id)
+        {
+            return Set<Role>().First(item => item.Id == id);
+        }
+
+        public override List<RoleDto> GetModels()
+        {
+            IQueryable<Role> roles = Set<Role>().Where(item => item.IsActive);
+            if (!string.IsNullOrEmpty(SearchInput))
+            {
+                switch (SearchProperty)
+                {
+                    case nameof(Role.RoleName):
+                        roles = roles.Where(item => item.RoleName != null && item.RoleName.Contains(SearchInput));
+                        break;
+                    case nameof(Role.RoleDescription):
+                        roles = roles.Where(item => item.RoleDescription != null && item.RoleDescription.Contains(SearchInput));
+                        break;
+                }
+            }
+            if (DateCreatedFrom != null)
+            {
+                roles = roles.Where(item => item.DateCreated >= DateCreatedFrom);
+            }
+            if (DateCreatedTo != null)
+            {
+                var endOfDay = DateCreatedTo.Value.Date.AddDays(1).AddTicks(-1);
+                roles = roles.Where(item => item.DateCreated <= endOfDay);
+            }
+            IQueryable<RoleDto> roleDtos = roles.Select(item => new RoleDto()
+            {
+                Id = item.Id,
+                RoleName = item.RoleName,
+                RoleDescription = item.RoleDescription,
+                DateCreated = item.DateCreated,
+                DateEdited = item.DateEdited,
+            });
+            switch (OrderProperty)
+            {
+                case nameof(Role.RoleName):
+                    roleDtos = OrderAscending ? roleDtos.OrderBy(item => item.RoleName) : roleDtos.OrderByDescending(item => item.RoleName);
+                    break;
+                case nameof(Role.DateCreated):
+                    roleDtos = OrderAscending ? roleDtos.OrderBy(item => item.DateCreated) : roleDtos.OrderByDescending(item => item.DateCreated);
+                    break;
+            }
+            return roleDtos.ToList();
+        }
+
+        public override Role CreateModel()
+        {
+            return new Role()
+            {
+                IsActive = true,
+                DateCreated = DateTime.Now,
+            };
+        }
+
+        public override void UpdateModel(Role model)
+        {
+            model.DateEdited = DateTime.Now;
+            Repository<Role>().Update(model);
+            UnitOfWork.SaveChanges();
+        }
+        public int InitializeNumberOfActiveRoles()
+        {
+            //returns number of roles to display on adding window
+            return Set<Role>().Where(item => item.IsActive).Count();
+        }
+
+        public override List<SearchComboBoxDto> GetSearchComboBoxDtos()
+        {
+            return new List<SearchComboBoxDto>
+            {
+                new SearchComboBoxDto
+                {
+                    PropertyTitle = nameof(Role.RoleName),
+                    DisplayName = "Name"
+                },
+                new SearchComboBoxDto
+                {
+                    PropertyTitle = nameof(Role.RoleDescription),
+                    DisplayName = "Description"
+                }
+            };
+        }
+
+        public override List<SearchComboBoxDto> GetOrderByComboBoxDtos()
+        {
+            return new List<SearchComboBoxDto>
+           {
+               new SearchComboBoxDto()
+               {
+                    PropertyTitle= nameof(Role.RoleName),
+                    DisplayName = "Name",
+               },
+                new SearchComboBoxDto()
+               {
+                    PropertyTitle= nameof(Role.DateCreated),
+                    DisplayName = "Date Created",
+               },
+
+           };
+        }
+        public override string ValidateProperty(string columnName, Role model)
+        {
+            if (columnName == nameof(Role.RoleName))
+            {
+                if (string.IsNullOrWhiteSpace(model.RoleName))
+                {
+                    return "Role Name is required";
+                }
+                if (int.TryParse(model.RoleName, out _))
+                {
+                    return "Role Name can't be number";
+                }
+                if (model.RoleName.Length < 4)
+                {
+                    return "Role name can't be shorter than 4 chars";
+                }
+            }
+            return string.Empty;
+        }
+    }
+}

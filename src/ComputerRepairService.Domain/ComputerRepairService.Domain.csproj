@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ComputerRepairService.Domain</RootNamespace>
+    <AssemblyName>ComputerRepairService.Domain</AssemblyName>
+  </PropertyGroup>
+
+</Project>

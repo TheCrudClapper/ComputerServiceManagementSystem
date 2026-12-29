@@ -46,19 +46,19 @@ Computer Service is a desktop application developed using WPF technology, follow
   
 </p>
 
-## Project Structure
+## Project Structure (Clean Architecture)
 
-| Directories          |   Content Description                   |
-|------------------|--------------------------------|
-| Helpers            | Contains utility classes like BaseCommand.cs  |
-| Models           | Contains services, dto's, db context |
-| Models/Services           | Contains services for centralized logic |
-| Models/Dtos           | Contains data transfer objects |
-| Models/Contexts           | Contains database contexts |
-| Readme           | files used in readme.md                    |
-| ViewModels           | All viewmodels for application                    |
-| Views           | All views for application                    |
-| ViewResources          | Contains images used in application                     |
+The solution is split into four layered projects plus a test project:
+
+| Project | Layer | Contents |
+|---|---|---|
+| `src/ComputerRepairService.Domain` | Domain | EF entities, enums — no external dependencies |
+| `src/ComputerRepairService.Application` | Application | DTOs, business objects, service interfaces (`IRepository<T>`, `IUnitOfWork`), validation helpers, application services |
+| `src/ComputerRepairService.Infrastructure` | Infrastructure | `DatabaseContext`, EF repository/unit-of-work implementations, SQL Server & DI configuration |
+| `src/ComputerRepairService.Presentation` | Presentation | WPF views, view models, DI composition root, images/resources |
+| `tests/ComputerRepairService.Tests` | Tests | xUnit tests for validation, filtering, cost calculations, stock adjustments and reports |
+
+Dependency direction: `Presentation → Application → Domain`, with `Infrastructure` implementing the abstractions declared in `Application`. View models are created through `IViewModelFactory` with a DI scope per workspace; services receive `IUnitOfWork` instead of constructing `DbContext` directly.
 
 
 ## Installation and Setup
@@ -72,23 +72,16 @@ git clone https://github.com/VortexOoN/ComputerRepairService.git
 
     - Create Database from file : [ComputerService.sql](https://github.com/VortexOoN/ComputerRepairService/blob/main/ComputerService.sql)
 
-3. Database Context code changes
+3. Database connection string
 
-    - Change database connection string in [appsettings.json](https://github.com/VortexOoN/ComputerRepairService/blob/main/appsettings.json)
+    - Adjust `ConnectionStrings:DefaultConnection` in `src/ComputerRepairService.Presentation/appsettings.json`
     <p align="center">
       <img src="Readme/appsettings.png">
     </p>
-4. NuGet packet installation(Visual Studio will promp to install necessary NuGets)
-   - Microsoft.EntityFrameworkCore.Tools
-   - Microsoft.EntityFrameworkCore.SqlServer
-   - Microsoft.EntityFrameworkCore
-   - LiveCharts.Wpf
-   - CommunityToolkit.Mvvm
-   - Microsoft.Extensions.Configuration.Binder
-   - Microsoft.Extensions.Configuration.FileExtensions
-   - Microsoft.Extensions.Configuration.Json
-  
-6. Build Project in Visual Studio and Run !
+4. Build and run the solution (`ComputerRepairService.sln`), with `ComputerRepairService.Presentation` as the startup project. NuGet packages are restored automatically.
+
+5. Run tests with `dotnet test ComputerRepairService.sln`.
+
    - Now, you are all set up 😎
 
   

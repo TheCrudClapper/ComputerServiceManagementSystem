@@ -216,7 +216,7 @@ CREATE TABLE Feedback (
     DateDeleted DATETIME
 );
 
--- 18. Schedules Table stores schedulge for repair jobs
+-- 18. Schedules Table stores schedule for repair jobs
 CREATE TABLE Schedules (
     Id INT PRIMARY KEY IDENTITY,
     EmployeeId INT FOREIGN KEY REFERENCES Employees(Id) NOT NULL,
@@ -229,5 +229,21 @@ CREATE TABLE Schedules (
     DateEdited DATETIME,
     DateDeleted DATETIME
 );
+GO
+
+-- Seed default job statuses used by the dashboard and reports
+INSERT INTO JobStatuses (StatusName, StatusDescription, IsActive, DateCreated) VALUES
+    ('Admitted', 'Repair has been admitted for diagnostics', 1, GETDATE()),
+    ('Part Complementation', 'Waiting for parts to arrive', 1, GETDATE()),
+    ('Pending', 'Repair is in progress', 1, GETDATE()),
+    ('Finished', 'Repair has been completed', 1, GETDATE());
+GO
+
+-- Seed default employee roles
+INSERT INTO Roles (RoleName, RoleDescription, IsActive, DateCreated) VALUES
+    ('Technician', 'Performs hardware and software repairs', 1, GETDATE()),
+    ('Service Advisor', 'Handles customer intake and communication', 1, GETDATE()),
+    ('Manager', 'Supervises service operations', 1, GETDATE());
+GO
 
 
