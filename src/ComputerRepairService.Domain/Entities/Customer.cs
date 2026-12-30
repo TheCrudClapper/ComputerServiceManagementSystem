@@ -31,13 +31,10 @@ public partial class Customer
 
     public bool IsActive { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateCreated { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateEdited { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateDeleted { get; set; }
 
     [ForeignKey("AddressId")]

@@ -3,7 +3,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ComputerRepairService.Domain.Entities;
 
-[Table("Feedback")]
 public partial class Feedback
 {
     [Key]
@@ -18,13 +17,10 @@ public partial class Feedback
 
     public bool IsActive { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateCreated { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateEdited { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateDeleted { get; set; }
 
     [ForeignKey("JobId")]

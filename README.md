@@ -32,8 +32,7 @@ Computer Service is a desktop application developed using WPF technology, follow
 - 👨‍💻 C# main programming language
 - 🖥️ WPF (Windows Presentation Foundation) user interface
 - 🧱 MVVM (Model-View-ViewModel) application architecture
-- 🛠️ Entity Framework Core  data access layer
-- 🛢️ SQL database
+- 🛢️ SQLite database (EF Core Code First with migrations)
 
 ## Screenshots
 
@@ -54,7 +53,7 @@ The solution is split into four layered projects plus a test project:
 |---|---|---|
 | `src/ComputerRepairService.Domain` | Domain | EF entities, enums — no external dependencies |
 | `src/ComputerRepairService.Application` | Application | DTOs, business objects, service interfaces (`IRepository<T>`, `IUnitOfWork`), validation helpers, application services |
-| `src/ComputerRepairService.Infrastructure` | Infrastructure | `DatabaseContext`, EF repository/unit-of-work implementations, SQL Server & DI configuration |
+| `src/ComputerRepairService.Infrastructure` | Infrastructure | Code First `DatabaseContext`, EF migrations, SQLite repository/unit-of-work & DI configuration |
 | `src/ComputerRepairService.Presentation` | Presentation | WPF views, view models, DI composition root, images/resources |
 | `tests/ComputerRepairService.Tests` | Tests | xUnit tests for validation, filtering, cost calculations, stock adjustments and reports |
 
@@ -66,19 +65,25 @@ Dependency direction: `Presentation → Application → Domain`, with `Infrastru
 ````github
 git clone https://github.com/VortexOoN/ComputerRepairService.git
 ````
-2. Database Configuration
+2. Database (SQLite, Code First)
 
-    - Make sure you have installed [SSMS](https://learn.microsoft.com/en-us/sql/ssms/download-sql-server-management-studio-ssms?view=sql-server-ver16) and [SQL Server](https://www.microsoft.com/pl-pl/sql-server/sql-server-downloads)
+    - The database file is created automatically from EF Core migrations at `%LOCALAPPDATA%\ComputerRepairService\ComputerRepairShop.db`.
+    - To create/update the database manually (local `dotnet-ef` tool is defined in `dotnet-tools.json`):
+      ```
+      dotnet tool restore
+      dotnet tool run dotnet-ef database update --project src/ComputerRepairService.Infrastructure --startup-project src/ComputerRepairService.Presentation
+      ```
+    - To add a new migration after changing entities:
+      ```
+      dotnet tool run dotnet-ef migrations add <MigrationName> --project src/ComputerRepairService.Infrastructure --startup-project src/ComputerRepairService.Presentation
+      ```
+    - Default job statuses and roles are seeded by the migration.
 
-    - Create Database from file : [ComputerService.sql](https://github.com/VortexOoN/ComputerRepairService/blob/main/ComputerService.sql)
+3. Connection string
 
-3. Database connection string
+    - Adjust `ConnectionStrings:DefaultConnection` in `src/ComputerRepairService.Presentation/appsettings.json` (supports `%LOCALAPPDATA%` expansion or any SQLite `Data Source` path).
 
-    - Adjust `ConnectionStrings:DefaultConnection` in `src/ComputerRepairService.Presentation/appsettings.json`
-    <p align="center">
-      <img src="Readme/appsettings.png">
-    </p>
-4. Build and run the solution (`ComputerRepairService.sln`), with `ComputerRepairService.Presentation` as the startup project. NuGet packages are restored automatically.
+4. Build and run the solution (`ComputerRepairService.sln`), with `ComputerRepairService.Presentation` as the startup project.
 
 5. Run tests with `dotnet test ComputerRepairService.sln`.
 

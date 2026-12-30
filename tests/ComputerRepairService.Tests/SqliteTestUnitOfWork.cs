@@ -1,24 +1,38 @@
 using ComputerRepairService.Application.Common.Interfaces;
 using ComputerRepairService.Infrastructure.Persistence;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace ComputerRepairService.Tests;
 
 /// <summary>
-/// Creates an isolated in-memory database and unit of work for each test.
+/// Creates an isolated SQLite in-memory database (with the real EF migration model) per test.
 /// </summary>
-internal sealed class InMemoryUnitOfWork : IUnitOfWork, IDisposable
+internal sealed class SqliteTestUnitOfWork : IUnitOfWork, IDisposable
 {
+    private readonly SqliteConnection _connection;
     private readonly DatabaseContext _context;
     private readonly UnitOfWork _unitOfWork;
 
-    public InMemoryUnitOfWork(string? databaseName = null)
+    public SqliteTestUnitOfWork(string? databaseName = null)
     {
+        var name = databaseName ?? Guid.NewGuid().ToString("N");
+        _connection = new SqliteConnection($"Data Source=file:{name};Mode=Memory;Cache=Shared");
+        _connection.Open();
+
+        // Unit tests focus on query/calculation logic and seed minimal rows.
+        using (var pragma = _connection.CreateCommand())
+        {
+            pragma.CommandText = "PRAGMA foreign_keys = OFF;";
+            pragma.ExecuteNonQuery();
+        }
+
         var options = new DbContextOptionsBuilder<DatabaseContext>()
-            .UseInMemoryDatabase(databaseName ?? Guid.NewGuid().ToString())
+            .UseSqlite(_connection)
             .Options;
 
         _context = new DatabaseContext(options);
+        _context.Database.EnsureCreated();
         _unitOfWork = new UnitOfWork(_context);
     }
 
@@ -41,5 +55,6 @@ internal sealed class InMemoryUnitOfWork : IUnitOfWork, IDisposable
     {
         _unitOfWork.Dispose();
         _context.Dispose();
+        _connection.Dispose();
     }
 }

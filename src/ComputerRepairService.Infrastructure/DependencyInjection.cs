@@ -1,4 +1,5 @@
 using ComputerRepairService.Application.Common.Interfaces;
+using ComputerRepairService.Infrastructure.Configuration;
 using ComputerRepairService.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -12,15 +13,9 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        var connectionString = SqliteConnectionString.Resolve(configuration);
 
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new InvalidOperationException(
-                "Connection string 'DefaultConnection' is missing. Configure it in appsettings.json.");
-        }
-
-        services.AddDbContext<DatabaseContext>(options => options.UseSqlServer(connectionString));
+        services.AddDbContext<DatabaseContext>(options => options.UseSqlite(connectionString));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;

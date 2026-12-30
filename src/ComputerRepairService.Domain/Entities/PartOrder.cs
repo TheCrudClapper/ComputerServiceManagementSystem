@@ -14,20 +14,16 @@ public partial class PartOrder
 
     public int QuantityOrdered { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime OrderDate { get; set; }
 
     public DateOnly? DeliveryDate { get; set; }
 
     public bool IsActive { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateCreated { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateEdited { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateDeleted { get; set; }
 
     [ForeignKey("PartId")]

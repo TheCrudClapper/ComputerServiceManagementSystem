@@ -9,8 +9,11 @@ public class ReportAndDashboardTests
     [Fact]
     public void Raport_CountsOrderedPartQuantityAndExcludesFinishedRepairs()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         var now = DateTime.Now;
+
+        uow.Context.JobStatuses.RemoveRange(uow.Context.JobStatuses);
+        uow.SaveChanges();
 
         uow.Context.PartOrders.Add(new PartOrder
         {
@@ -36,7 +39,7 @@ public class ReportAndDashboardTests
     [Fact]
     public void Dashboard_FeedbackLabelsAreZeroPaddedAndSorted()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         var earlier = DateTime.Today.AddMonths(-4);
         var later = DateTime.Today.AddMonths(-2);
         uow.Context.Feedbacks.AddRange(
@@ -56,7 +59,7 @@ public class ReportAndDashboardTests
     [Fact]
     public void Dashboard_InvoiceValuesIncludeTodaysInvoices()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         var today = DateTime.Now;
         uow.Context.Invoices.Add(new Invoice
         {

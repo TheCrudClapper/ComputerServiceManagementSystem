@@ -9,7 +9,7 @@ public class CostAndStockTests
     [Fact]
     public void InvoiceAndRepairCosts_MultiplyPartCostByQuantityUsed()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         SeedJobWithParts(uow, quantityUsed: 3, unitCost: 20m, serviceCost: 50m);
 
         var invoiceService = new InvoiceService(
@@ -36,7 +36,7 @@ public class CostAndStockTests
     [Fact]
     public void CalculateTotalCosts_DoesNotFlushPendingChanges()
     {
-        using var uow = new InMemoryUnitOfWork("shared-db");
+        using var uow = new SqliteTestUnitOfWork("shared-db");
         SeedJobWithParts(uow, quantityUsed: 1, unitCost: 10m, serviceCost: 5m);
 
         var repair = uow.Context.RepairJobs.Find(1)!;
@@ -45,14 +45,14 @@ public class CostAndStockTests
         var service = new RepairJobService(uow, new JobServiceService(uow), new JobPartService(uow));
         service.CalculateTotalCosts(1);
 
-        using var verify = new InMemoryUnitOfWork("shared-db");
+        using var verify = new SqliteTestUnitOfWork("shared-db");
         Assert.Null(verify.Context.RepairJobs.Find(1)!.IssueDescription);
     }
 
     [Fact]
     public void JobPartService_AdjustsStockOnCreateEditAndDelete()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         uow.Context.Parts.Add(new Part
         {
             Id = 1,
@@ -80,7 +80,7 @@ public class CostAndStockTests
     [Fact]
     public void JobPartService_EditValidationUsesCurrentStockPlusExistingUsage()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         uow.Context.Parts.Add(new Part
         {
             Id = 1,
@@ -103,7 +103,7 @@ public class CostAndStockTests
         Assert.Equal(0, service.GetPartAvailableQuantity(1));
     }
 
-    private static void SeedJobWithParts(InMemoryUnitOfWork uow, int quantityUsed, decimal unitCost, decimal serviceCost)
+    private static void SeedJobWithParts(SqliteTestUnitOfWork uow, int quantityUsed, decimal unitCost, decimal serviceCost)
     {
         uow.Context.Parts.Add(new Part
         {

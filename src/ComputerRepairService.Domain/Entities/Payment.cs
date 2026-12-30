@@ -17,18 +17,14 @@ public partial class Payment
 
     public int PaymentMethod { get; set; }
 
-    [Column(TypeName = "decimal(10, 2)")]
     public decimal Amount { get; set; }
 
     public bool IsActive { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateCreated { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateEdited { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateDeleted { get; set; }
 
     [ForeignKey("InvoiceId")]

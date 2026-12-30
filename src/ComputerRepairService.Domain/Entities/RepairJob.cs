@@ -15,18 +15,14 @@ public partial class RepairJob
 
     public int JobStatus { get; set; }
 
-    [Column(TypeName = "decimal(10, 2)")]
     public decimal? TotalCost { get; set; }
 
     public bool IsActive { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateCreated { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateEdited { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateDeleted { get; set; }
 
     [ForeignKey("CustomerId")]

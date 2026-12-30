@@ -10,7 +10,7 @@ public class CustomerValidationTests
     [Fact]
     public void IsValid_CatchesNestedAddressErrors()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         var service = new CustomerService(uow);
 
         var customer = new Customer
@@ -32,7 +32,7 @@ public class CustomerValidationTests
     [Fact]
     public void ValidateProperty_DoesNotThrowWhenAddressIsNull()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         var service = new CustomerService(uow);
 
         var errors = service.ValidateAll(new Customer { FirstName = "Jan", Surname = "Kowalski" });
@@ -43,7 +43,7 @@ public class CustomerValidationTests
     [Fact]
     public void ValidateProperty_AcceptsInternationalPhoneAndAlphanumericHouseNumber()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         var service = new CustomerService(uow);
 
         var customer = CreateValidCustomer();
@@ -56,7 +56,7 @@ public class CustomerValidationTests
     [Fact]
     public void HasPhoneNumber_DefaultsToNoFilter()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         var service = new CustomerService(uow);
 
         Assert.Equal(YesNoEnum.NoFilter, service.HasPhoneNumber);

@@ -14,18 +14,14 @@ public partial class Service
     [StringLength(255)]
     public string? ServiceDescription { get; set; }
 
-    [Column(TypeName = "decimal(10, 2)")]
     public decimal BasePrice { get; set; }
 
     public bool IsActive { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateCreated { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateEdited { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateDeleted { get; set; }
 
     [InverseProperty("Service")]

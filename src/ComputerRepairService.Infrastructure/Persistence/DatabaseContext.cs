@@ -31,167 +31,139 @@ public partial class DatabaseContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Address>(entity =>
+        base.OnModelCreating(modelBuilder);
+
+        // SQLite has no native decimal type; NUMERIC affinity keeps comparisons and SUM numeric.
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
-            entity.HasKey(e => e.Id).HasName("PK__Addresse__3214EC07CDDCF804");
-        });
+            foreach (var property in entityType.GetProperties())
+            {
+                if (property.ClrType == typeof(decimal) || property.ClrType == typeof(decimal?))
+                {
+                    property.SetColumnType("NUMERIC");
+                }
+            }
+        }
 
-        modelBuilder.Entity<Customer>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Customer__3214EC07322360B2");
+        modelBuilder.Entity<Address>()
+            .HasKey(e => e.Id);
 
-            entity.HasOne(d => d.Address).WithMany(p => p.Customers)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Customers__Addre__398D8EEE");
-        });
+        modelBuilder.Entity<Customer>()
+            .HasOne(d => d.Address)
+            .WithMany(p => p.Customers)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-        modelBuilder.Entity<Employee>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Employee__3214EC0782E3CB50");
+        modelBuilder.Entity<Employee>()
+            .HasOne(d => d.Role)
+            .WithMany(p => p.Employees);
 
-            entity.HasOne(d => d.Role).WithMany(p => p.Employees)
-                .HasConstraintName("FK__Employees__RoleI__3E52440B");
-        });
+        modelBuilder.Entity<Feedback>()
+            .HasOne(d => d.Job)
+            .WithMany(p => p.Feedbacks)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-        modelBuilder.Entity<Feedback>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Feedback__3214EC07AC1039E9");
+        modelBuilder.Entity<Invoice>()
+            .HasOne(d => d.Job)
+            .WithMany(p => p.Invoices)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-            entity.HasOne(d => d.Job).WithMany(p => p.Feedbacks)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Feedback__JobId__6477ECF3");
-        });
+        modelBuilder.Entity<JobPart>()
+            .HasOne(d => d.Job)
+            .WithMany(p => p.JobParts)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-        modelBuilder.Entity<Invoice>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Invoices__3214EC07C84C7120");
+        modelBuilder.Entity<JobPart>()
+            .HasOne(d => d.Part)
+            .WithMany(p => p.JobParts)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-            entity.HasOne(d => d.Job).WithMany(p => p.Invoices)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Invoices__JobId__5BE2A6F2");
-        });
+        modelBuilder.Entity<JobService>()
+            .HasOne(d => d.Job)
+            .WithMany(p => p.JobServices)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-        modelBuilder.Entity<JobPart>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__JobParts__3214EC076A07993C");
+        modelBuilder.Entity<JobService>()
+            .HasOne(d => d.Service)
+            .WithMany(p => p.JobServices)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-            entity.HasOne(d => d.Job).WithMany(p => p.JobParts)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__JobParts__JobId__52593CB8");
+        modelBuilder.Entity<JobStatus>()
+            .HasKey(e => e.Id);
 
-            entity.HasOne(d => d.Part).WithMany(p => p.JobParts)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__JobParts__PartId__534D60F1");
-        });
+        modelBuilder.Entity<Part>()
+            .HasOne(d => d.PartCategory)
+            .WithMany(p => p.Parts)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-        modelBuilder.Entity<JobService>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__JobServi__3214EC0761B6D160");
+        modelBuilder.Entity<PartCategory>()
+            .HasKey(e => e.Id);
 
-            entity.HasOne(d => d.Job).WithMany(p => p.JobServices)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__JobServic__JobId__5812160E");
+        modelBuilder.Entity<PartOrder>()
+            .HasOne(d => d.Part)
+            .WithMany(p => p.PartOrders)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-            entity.HasOne(d => d.Service).WithMany(p => p.JobServices)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__JobServic__Servi__59063A47");
-        });
+        modelBuilder.Entity<PartOrder>()
+            .HasOne(d => d.Supplier)
+            .WithMany(p => p.PartOrders)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-        modelBuilder.Entity<JobStatus>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__JobStatu__3214EC073F596421");
-        });
+        modelBuilder.Entity<Payment>()
+            .HasOne(d => d.Invoice)
+            .WithMany(p => p.Payments)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-        modelBuilder.Entity<Part>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Parts__3214EC076578FE94");
+        modelBuilder.Entity<Payment>()
+            .HasOne(d => d.PaymentMethodNavigation)
+            .WithMany(p => p.Payments)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-            entity.HasOne(d => d.PartCategory).WithMany(p => p.Parts)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Parts__PartCateg__4316F928");
-        });
+        modelBuilder.Entity<PaymentMethod>()
+            .HasKey(e => e.Id);
 
-        modelBuilder.Entity<PartCategory>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__PartCate__3214EC0724AA271B");
-        });
+        modelBuilder.Entity<RepairJob>()
+            .HasOne(d => d.Customer)
+            .WithMany(p => p.RepairJobs)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-        modelBuilder.Entity<PartOrder>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__PartOrde__3214EC07047AC5F3");
+        modelBuilder.Entity<RepairJob>()
+            .HasOne(d => d.JobStatusNavigation)
+            .WithMany(p => p.RepairJobs)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-            entity.HasOne(d => d.Part).WithMany(p => p.PartOrders)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__PartOrder__PartI__49C3F6B7");
+        modelBuilder.Entity<Role>()
+            .HasKey(e => e.Id);
 
-            entity.HasOne(d => d.Supplier).WithMany(p => p.PartOrders)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__PartOrder__Suppl__48CFD27E");
-        });
+        modelBuilder.Entity<Schedule>()
+            .HasOne(d => d.Employee)
+            .WithMany(p => p.Schedules)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-        modelBuilder.Entity<Payment>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Payments__3214EC074D8EA0CF");
-            entity.Property(e => e.Currency).IsUnicode(false);
+        modelBuilder.Entity<Schedule>()
+            .HasOne(d => d.Job)
+            .WithMany(p => p.Schedules)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-            entity.HasOne(d => d.Invoice).WithMany(p => p.Payments)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Payments__Invoic__60A75C0F");
+        modelBuilder.Entity<Service>()
+            .HasKey(e => e.Id);
 
-            entity.HasOne(d => d.PaymentMethodNavigation).WithMany(p => p.Payments)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Payments__Paymen__619B8048");
-        });
+        modelBuilder.Entity<Supplier>()
+            .HasOne(d => d.Address)
+            .WithMany(p => p.Suppliers)
+            .OnDelete(DeleteBehavior.ClientSetNull);
 
-        modelBuilder.Entity<PaymentMethod>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__PaymentM__3214EC074CD80D85");
-        });
+        var seedDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
 
-        modelBuilder.Entity<RepairJob>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__RepairJo__3214EC07523B0235");
+        modelBuilder.Entity<JobStatus>().HasData(
+            new JobStatus { Id = 1, StatusName = "Admitted", StatusDescription = "Repair has been admitted for diagnostics", IsActive = true, DateCreated = seedDate },
+            new JobStatus { Id = 2, StatusName = "Part Complementation", StatusDescription = "Waiting for parts to arrive", IsActive = true, DateCreated = seedDate },
+            new JobStatus { Id = 3, StatusName = "Pending", StatusDescription = "Repair is in progress", IsActive = true, DateCreated = seedDate },
+            new JobStatus { Id = 4, StatusName = "Finished", StatusDescription = "Repair has been completed", IsActive = true, DateCreated = seedDate });
 
-            entity.HasOne(d => d.Customer).WithMany(p => p.RepairJobs)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__RepairJob__Custo__4E88ABD4");
-
-            entity.HasOne(d => d.JobStatusNavigation).WithMany(p => p.RepairJobs)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__RepairJob__JobSt__4F7CD00D");
-        });
-
-        modelBuilder.Entity<Role>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Roles__3214EC07EE00C430");
-        });
-
-        modelBuilder.Entity<Schedule>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Schedule__3214EC0737EF3E91");
-
-            entity.HasOne(d => d.Employee).WithMany(p => p.Schedules)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Schedules__Emplo__6754599E");
-
-            entity.HasOne(d => d.Job).WithMany(p => p.Schedules)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Schedules__JobId__68487DD7");
-        });
-
-        modelBuilder.Entity<Service>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Services__3214EC078F28E172");
-        });
-
-        modelBuilder.Entity<Supplier>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK__Supplier__3214EC07E9F855D5");
-
-            entity.HasOne(d => d.Address).WithMany(p => p.Suppliers)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Suppliers__Addre__45F365D3");
-        });
+        modelBuilder.Entity<Role>().HasData(
+            new Role { Id = 1, RoleName = "Technician", RoleDescription = "Performs hardware and software repairs", IsActive = true, DateCreated = seedDate },
+            new Role { Id = 2, RoleName = "Service Advisor", RoleDescription = "Handles customer intake and communication", IsActive = true, DateCreated = seedDate },
+            new Role { Id = 3, RoleName = "Manager", RoleDescription = "Supervises service operations", IsActive = true, DateCreated = seedDate });
 
         OnModelCreatingPartial(modelBuilder);
     }

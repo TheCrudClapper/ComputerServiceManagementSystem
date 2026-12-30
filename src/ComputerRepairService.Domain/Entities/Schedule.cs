@@ -12,24 +12,18 @@ public partial class Schedule
 
     public int JobId { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateAssigned { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime StartDate { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? EndDate { get; set; }
 
     public bool IsActive { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateCreated { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateEdited { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateDeleted { get; set; }
 
     [ForeignKey("EmployeeId")]

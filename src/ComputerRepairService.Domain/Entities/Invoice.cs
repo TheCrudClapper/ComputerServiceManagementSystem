@@ -10,10 +10,8 @@ public partial class Invoice
 
     public int JobId { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateOfIssue { get; set; }
 
-    [Column(TypeName = "decimal(10, 2)")]
     public decimal TotalCost { get; set; }
 
     [StringLength(50)]
@@ -21,13 +19,10 @@ public partial class Invoice
 
     public bool IsActive { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateCreated { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateEdited { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateDeleted { get; set; }
 
     [ForeignKey("JobId")]

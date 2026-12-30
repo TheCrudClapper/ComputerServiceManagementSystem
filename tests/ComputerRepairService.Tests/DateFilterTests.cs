@@ -9,7 +9,7 @@ public class DateFilterTests
     [Fact]
     public void DateCreatedTo_IncludesRecordsCreatedLaterThatDay()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         var day = new DateTime(2026, 5, 10);
 
         uow.Context.Customers.Add(new Customer
@@ -41,7 +41,7 @@ public class DateFilterTests
     [Fact]
     public void PartCategorySearch_UsesPartialMatch()
     {
-        using var uow = new InMemoryUnitOfWork();
+        using var uow = new SqliteTestUnitOfWork();
         uow.Context.PartCategories.Add(new PartCategory
         {
             CategoryName = "Graphic Cards",

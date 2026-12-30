@@ -24,18 +24,14 @@ public partial class Employee
 
     public DateOnly HireDate { get; set; }
 
-    [Column(TypeName = "decimal(10, 2)")]
     public decimal Salary { get; set; }
 
     public bool IsActive { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime DateCreated { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateEdited { get; set; }
 
-    [Column(TypeName = "datetime")]
     public DateTime? DateDeleted { get; set; }
 
     [ForeignKey("RoleId")]
