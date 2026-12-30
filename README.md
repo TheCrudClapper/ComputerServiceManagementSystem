@@ -29,7 +29,7 @@ Computer Service is a desktop application developed using WPF technology, follow
 - Analyzing how service is performing in Dashboard like component
 
 ## Technologies
-- 👨‍💻 C# main programming language
+- 👨‍💻 C# on .NET 10
 - 🖥️ WPF (Windows Presentation Foundation) user interface
 - 🧱 MVVM (Model-View-ViewModel) application architecture
 - 🛢️ SQLite database (EF Core Code First with migrations)
